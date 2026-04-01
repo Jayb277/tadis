@@ -6,6 +6,7 @@ export default function Login() {
   const { login } = useAuth()
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
+  const [requestedRole, setRequestedRole] = useState('junior_engineer')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
 
@@ -25,7 +26,7 @@ export default function Login() {
 
     setSubmitting(true)
     setError(null)
-    const result = await login({ phone: trimmed, password })
+    const result = await login({ phone: trimmed, password, requestedRole })
     if (!result.ok) {
       setError(result.error?.message || 'Login failed')
     }
@@ -33,19 +34,32 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-full bg-slate-950 text-slate-100 flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/40 p-6 shadow-xl">
-        <h1 className="text-2xl font-semibold">TADIS Login</h1>
-        <p className="mt-1 text-sm text-slate-300">Sign in with your phone and password.</p>
+    <div className="min-h-full bg-slate-100 text-slate-900 flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-lg">
+        <h1 className="text-2xl font-semibold text-slate-900">TADIS Login</h1>
+        <p className="mt-1 text-sm text-slate-600">Sign in with your phone and password.</p>
 
         <form className="mt-6 space-y-4" onSubmit={onSubmit}>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             Use the phone number on your account. Password must be at least 8 characters.
           </p>
           <label className="block">
-            <span className="text-sm text-slate-200">Phone</span>
+            <span className="text-sm text-slate-700">Role</span>
+            <select
+              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 outline-none focus:border-sky-500"
+              value={requestedRole}
+              onChange={(e) => setRequestedRole(e.target.value)}
+            >
+              <option value="junior_engineer">Junior Engineer</option>
+              <option value="executive_engineer">Executive Engineer</option>
+              <option value="commissioner">Commissioner (read-only)</option>
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="text-sm text-slate-700">Phone</span>
             <input
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950/40 px-3 py-2 outline-none focus:border-sky-500"
+              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 outline-none focus:border-sky-500"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+91..."
@@ -54,9 +68,9 @@ export default function Login() {
           </label>
 
           <label className="block">
-            <span className="text-sm text-slate-200">Password</span>
+            <span className="text-sm text-slate-700">Password</span>
             <input
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950/40 px-3 py-2 outline-none focus:border-sky-500"
+              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 outline-none focus:border-sky-500"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -65,7 +79,7 @@ export default function Login() {
           </label>
 
           {error ? (
-            <div className="rounded-xl border border-rose-900 bg-rose-950/40 px-3 py-2 text-sm text-rose-200">{error}</div>
+            <div className="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</div>
           ) : null}
 
           <button

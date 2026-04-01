@@ -14,6 +14,7 @@ const sensorRoutes = require("./src/routes/sensorRoutes");
 const alertRoutes = require("./src/routes/alertRoutes");
 const citizenRoutes = require("./src/routes/citizenRoutes");
 const commissionerRoutes = require("./src/routes/commissionerRoutes");
+const dashboardRoutes = require("./src/routes/dashboardRoutes");
 
 const { startEscalationJob } = require("./src/services/escalationService");
 
@@ -47,6 +48,7 @@ app.use("/api", sensorRoutes);
 app.use("/api", alertRoutes);
 app.use("/api", citizenRoutes);
 app.use("/api", commissionerRoutes);
+app.use("/api", dashboardRoutes);
 
 // Serve frontend in production mode.
 if (process.env.NODE_ENV === "production") {

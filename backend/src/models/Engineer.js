@@ -43,7 +43,7 @@ const engineerSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["engineer", "commissioner", "admin"],
+      enum: ["junior_engineer", "executive_engineer", "engineer", "commissioner", "admin"],
       default: "engineer",
       index: true,
     },

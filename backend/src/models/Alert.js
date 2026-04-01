@@ -58,6 +58,17 @@ const alertSchema = new mongoose.Schema(
     acknowledgedAt: {
       type: Date,
     },
+    dispatchedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Engineer",
+    },
+    dispatchedAt: {
+      type: Date,
+    },
+    assignedJeId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Engineer",
+    },
     resolvedAt: {
       type: Date,
     },

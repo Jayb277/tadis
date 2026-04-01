@@ -211,17 +211,17 @@ export default function EngineerDashboard() {
   }
 
   return (
-    <div className="min-h-full bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-900/40">
+    <div className="min-h-full bg-slate-100 text-slate-900">
+      <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-4 flex items-center justify-between gap-4">
           <div>
-            <div className="text-sm text-slate-300">Engineer Dashboard</div>
+            <div className="text-sm text-slate-600">Engineer Dashboard</div>
             <div className="text-lg font-semibold">{user?.fullName || user?.email || user?.userId}</div>
-            <div className="text-xs text-slate-400">Wards: {assignedWardLabel}</div>
+            <div className="text-xs text-slate-500">Wards: {assignedWardLabel}</div>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-xs text-slate-300">Socket: {isConnected ? 'connected' : 'offline'}</span>
-            <button className="rounded-lg border border-slate-700 px-3 py-1 text-sm" onClick={() => logout()}>
+            <span className="text-xs text-slate-600">Socket: {isConnected ? 'connected' : 'offline'}</span>
+            <button className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm hover:bg-slate-50" onClick={() => logout()}>
               Logout
             </button>
           </div>
@@ -230,7 +230,7 @@ export default function EngineerDashboard() {
 
       <main className="mx-auto max-w-7xl px-4 py-6">
         {error ? (
-          <div className="mb-4 rounded-2xl border border-rose-900 bg-rose-950/40 p-3 text-sm text-rose-200">{error}</div>
+          <div className="mb-4 rounded-2xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-700">{error}</div>
         ) : null}
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -241,8 +241,8 @@ export default function EngineerDashboard() {
 
         <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-5">
           <div className="lg:col-span-3">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/30 p-3">
-              <div className="mb-3 text-sm text-slate-200">Live map</div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+              <div className="mb-3 text-sm text-slate-700">Live map</div>
               <div className="h-[360px] sm:h-[420px]">
                 <MapView alerts={alerts} className="h-full" />
               </div>
@@ -250,16 +250,20 @@ export default function EngineerDashboard() {
           </div>
 
           <div className="lg:col-span-2">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/30 p-3">
+            <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
               <div className="mb-3 flex items-center justify-between">
-                <div className="text-sm text-slate-200">Active alerts</div>
-                <button className="rounded-lg border border-slate-800 px-2 py-1 text-xs" onClick={fetchData} disabled={loading}>
+                <div className="text-sm text-slate-700">Active alerts</div>
+                <button
+                  className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs hover:bg-slate-50 disabled:opacity-50"
+                  onClick={fetchData}
+                  disabled={loading}
+                >
                   {loading ? 'Refreshing…' : 'Refresh'}
                 </button>
               </div>
               <div className="max-h-[520px] space-y-3 overflow-auto pr-1">
                 {alerts.length === 0 && !loading ? (
-                  <div className="text-sm text-slate-400">No active alerts.</div>
+                  <div className="text-sm text-slate-500">No active alerts.</div>
                 ) : null}
                 {alerts.map((a) => (
                   <AlertCard key={a._id} alert={a} onAcknowledge={acknowledge} onDispatch={dispatch} onResolve={resolve} />

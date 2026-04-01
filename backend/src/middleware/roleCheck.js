@@ -7,13 +7,14 @@ const ensureAuthenticated = (req) => {
 };
 
 const hasRole = (user, acceptedRoles) => acceptedRoles.includes(user.role);
+const ENGINEER_ROLES = ["junior_engineer", "executive_engineer", "engineer", "commissioner", "admin"];
 
 // Engineer routes are accessible by engineer-level roles and above.
 const engineerOnly = (req, _res, next) => {
   try {
     ensureAuthenticated(req);
 
-    if (!hasRole(req.user, ["engineer", "commissioner", "admin"])) {
+    if (!hasRole(req.user, ENGINEER_ROLES)) {
       const error = new Error("Forbidden: Engineer access required");
       error.statusCode = 403;
       throw error;
@@ -81,5 +82,6 @@ module.exports = {
   engineerOnly,
   commissionerOnly,
   wardMatch,
+  ENGINEER_ROLES,
 };
 

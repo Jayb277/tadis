@@ -4,6 +4,8 @@ export const STORAGE_KEYS = {
 
 export const ROLES = {
   citizen: 'citizen',
+  junior_engineer: 'junior_engineer',
+  executive_engineer: 'executive_engineer',
   engineer: 'engineer',
   commissioner: 'commissioner',
   admin: 'admin',
@@ -11,9 +13,11 @@ export const ROLES = {
 
 export const DEFAULT_ROUTES_BY_ROLE = {
   [ROLES.citizen]: '/public/ward/1',
-  [ROLES.engineer]: '/engineer',
-  [ROLES.commissioner]: '/commissioner',
-  [ROLES.admin]: '/engineer',
+  [ROLES.junior_engineer]: '/dashboard',
+  [ROLES.executive_engineer]: '/dashboard',
+  [ROLES.engineer]: '/dashboard',
+  [ROLES.commissioner]: '/dashboard',
+  [ROLES.admin]: '/dashboard',
 }
 
 // Default same-origin `/api` (Vite dev proxy or Express serving dist). Override with VITE_API_BASE_URL if needed.

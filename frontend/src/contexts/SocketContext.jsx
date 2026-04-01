@@ -43,12 +43,19 @@ export function SocketProvider({ children }) {
         socket.emit('join:ward', user.wardNumber)
       }
 
-      if ((user.role === 'engineer' || user.role === 'admin' || user.role === 'commissioner') && Array.isArray(user.assignedWards)) {
+      if (
+        (user.role === 'engineer' ||
+          user.role === 'junior_engineer' ||
+          user.role === 'executive_engineer' ||
+          user.role === 'admin' ||
+          user.role === 'commissioner') &&
+        Array.isArray(user.assignedWards)
+      ) {
         user.assignedWards.forEach((ward) => socket.emit('join:ward', ward))
       }
 
       // Commissioner-level views can join a shared room for global events.
-      if (user.role === 'commissioner' || user.role === 'admin') {
+      if (user.role === 'commissioner' || user.role === 'admin' || user.role === 'executive_engineer') {
         socket.emit('join:commissioner')
       }
     }

@@ -62,9 +62,9 @@ export function AuthProvider({ children }) {
   )
 
   const login = useCallback(
-    async ({ phone, password }) => {
+    async ({ phone, password, requestedRole }) => {
       try {
-        const res = await api.post('/auth/login', { phone, password })
+        const res = await api.post('/auth/login', { phone, password, requestedRole })
         const nextToken = res.data?.data?.token
         if (!nextToken) {
           const err = new Error('Login failed: missing token')

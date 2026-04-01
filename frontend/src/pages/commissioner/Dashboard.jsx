@@ -116,14 +116,14 @@ export default function CommissionerDashboard() {
   )
 
   return (
-    <div className="min-h-full bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-900/40">
+    <div className="min-h-full bg-slate-100 text-slate-900">
+      <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-4 flex items-center justify-between gap-4">
           <div>
-            <div className="text-sm text-slate-300">Commissioner Dashboard</div>
+            <div className="text-sm text-slate-600">Commissioner Dashboard</div>
             <div className="text-lg font-semibold">{user?.fullName || user?.email || user?.userId}</div>
           </div>
-          <button className="rounded-lg border border-slate-700 px-3 py-1 text-sm" onClick={() => logout()}>
+          <button className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm hover:bg-slate-50" onClick={() => logout()}>
             Logout
           </button>
         </div>
@@ -131,7 +131,7 @@ export default function CommissionerDashboard() {
 
       <main className="mx-auto max-w-7xl px-4 py-6">
         {error ? (
-          <div className="mb-4 rounded-2xl border border-rose-900 bg-rose-950/40 p-3 text-sm text-rose-200">{error}</div>
+          <div className="mb-4 rounded-2xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-700">{error}</div>
         ) : null}
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -142,22 +142,22 @@ export default function CommissionerDashboard() {
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/30 p-4">
-            <div className="text-sm text-slate-200">Zone-wise response times</div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="text-sm text-slate-700">Zone-wise response times</div>
             <div className="mt-3 h-72">
               <Bar data={responseTimesBar} options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true } } }} />
             </div>
           </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/30 p-4">
-            <div className="text-sm text-slate-200">Sensor status</div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="text-sm text-slate-700">Sensor status</div>
             <div className="mt-3 h-72">
               <Pie data={sensorStatusPie} options={{ responsive: true, maintainAspectRatio: false }} />
             </div>
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/30 p-4">
-          <div className="text-sm text-slate-200">30-day trends</div>
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="text-sm text-slate-700">30-day trends</div>
           <div className="mt-3 h-80">
             <Line
               data={trendsLine}
@@ -172,16 +172,16 @@ export default function CommissionerDashboard() {
               }}
             />
           </div>
-          <div className="mt-2 text-xs text-slate-400">
+          <div className="mt-2 text-xs text-slate-500">
             Note: trends + response times are placeholder visuals until a dedicated stats endpoint is added.
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/30 p-4">
-          <div className="text-sm text-slate-200">Top engineers</div>
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="text-sm text-slate-700">Top engineers</div>
           <div className="mt-3 overflow-auto">
             <table className="min-w-full text-left text-sm">
-              <thead className="text-xs text-slate-400">
+              <thead className="text-xs text-slate-500">
                 <tr>
                   <th className="py-2 pr-4">Engineer</th>
                   <th className="py-2 pr-4">Ward</th>
@@ -189,9 +189,9 @@ export default function CommissionerDashboard() {
                   <th className="py-2 pr-4">Avg time (min)</th>
                 </tr>
               </thead>
-              <tbody className="text-slate-200">
+              <tbody className="text-slate-800">
                 {topEngineers.map((e) => (
-                  <tr key={e.name} className="border-t border-slate-800">
+                  <tr key={e.name} className="border-t border-slate-200">
                     <td className="py-2 pr-4">{e.name}</td>
                     <td className="py-2 pr-4">{e.ward}</td>
                     <td className="py-2 pr-4">{e.resolved}</td>
@@ -203,7 +203,7 @@ export default function CommissionerDashboard() {
           </div>
         </div>
 
-        {loading ? <div className="mt-4 text-sm text-slate-400">Loading…</div> : null}
+        {loading ? <div className="mt-4 text-sm text-slate-500">Loading…</div> : null}
       </main>
     </div>
   )

@@ -9,6 +9,7 @@ import CommissionerDashboard from './pages/commissioner/Dashboard'
 import WardStatus from './pages/public/WardStatus'
 import Register from './pages/public/Register'
 import NotFoundPage from './pages/NotFoundPage'
+import UnifiedDashboard from './pages/unified/UnifiedDashboard'
 
 function ProtectedRoute({ allowedRoles, children }) {
   const { isAuthenticated, user, isLoading } = useAuth()
@@ -26,9 +27,11 @@ export default function App() {
   const home = !isAuthenticated
     ? '/login'
     : user?.role === 'commissioner'
-      ? '/commissioner'
+      ? '/dashboard'
       : user?.role === 'admin' || user?.role === 'engineer'
-        ? '/engineer'
+        ? '/dashboard'
+        : user?.role === 'junior_engineer' || user?.role === 'executive_engineer'
+          ? '/dashboard'
         : user?.role === 'citizen'
           ? `/public/ward/${user?.wardNumber || 1}`
           : '/login'
@@ -43,6 +46,14 @@ export default function App() {
       <Route path="/public/register" element={<Register />} />
       <Route path="/public/ward/:ward" element={<WardStatus />} />
 
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute allowedRoles={['junior_engineer', 'executive_engineer', 'engineer', 'commissioner', 'admin']}>
+            <UnifiedDashboard />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/engineer"
         element={

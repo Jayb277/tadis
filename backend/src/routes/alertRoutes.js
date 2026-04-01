@@ -2,15 +2,21 @@ const express = require("express");
 const { param, query, body } = require("express-validator");
 
 const Alert = require("../models/Alert");
+const Citizen = require("../models/Citizen");
+const Engineer = require("../models/Engineer");
 const auth = require("../middleware/auth");
 const { engineerOnly, commissionerOnly } = require("../middleware/roleCheck");
 const validate = require("../middleware/validate");
 const asyncHandler = require("../utils/asyncHandler");
+const { sendResolutionConfirmation } = require("../services/smsService");
+const { emitAlertUpdated } = require("../services/notificationService");
 
 const router = express.Router();
+const isExecutiveEngineer = (role) => role === "executive_engineer" || role === "commissioner" || role === "admin";
+const isJuniorEngineer = (role) => role === "junior_engineer" || role === "engineer";
 
 const ensureWardAccessToAlert = (user, alert) => {
-  if (user.role === "admin" || user.role === "commissioner") {
+  if (user.role === "admin" || user.role === "commissioner" || user.role === "executive_engineer") {
     return;
   }
   const wards = Array.isArray(user.assignedWards) ? user.assignedWards : [];
@@ -31,14 +37,17 @@ router.get(
     validate,
   ],
   asyncHandler(async (req, res) => {
+    const canViewAllWards = ["executive_engineer", "commissioner", "admin"].includes(req.user.role);
     const wards = Array.isArray(req.user.assignedWards) ? req.user.assignedWards : [];
     const baseStatuses = ["open", "acknowledged", "in-progress"];
     const statusFilter = req.query.status ? [req.query.status] : baseStatuses;
 
     const filter = {
-      wardNumber: { $in: wards },
       status: { $in: statusFilter },
     };
+    if (!canViewAllWards) {
+      filter.wardNumber = { $in: wards };
+    }
     if (req.query.severity) {
       filter.severity = req.query.severity;
     }
@@ -53,6 +62,10 @@ router.get(
       .populate({
         path: "reading",
         select: "waterLevelCm flowRateLpm rainfallMm temperatureC qualityScore capturedAt",
+      })
+      .populate({
+        path: "assignedJeId",
+        select: "fullName employeeId role",
       });
     res.status(200).json({ success: true, data: { alerts } });
   })
@@ -76,6 +89,10 @@ router.get(
       .populate({
         path: "reading",
         select: "waterLevelCm flowRateLpm rainfallMm temperatureC qualityScore capturedAt",
+      })
+      .populate({
+        path: "assignedJeId",
+        select: "fullName employeeId role",
       });
 
     res.status(200).json({ success: true, data: { wardNumber: ward, alerts } });
@@ -134,9 +151,14 @@ router.post(
   [
     param("alertId").isMongoId().withMessage("alertId must be a valid id"),
     body("escalationLevel").optional().isInt({ min: 0, max: 5 }),
+    body("assignedJeId").optional().isMongoId().withMessage("assignedJeId must be a valid id"),
     validate,
   ],
   asyncHandler(async (req, res) => {
+    if (!isExecutiveEngineer(req.user.role)) {
+      return res.status(403).json({ success: false, message: "Only Executive Engineer or above can dispatch" });
+    }
+
     const alert = await Alert.findById(req.params.alertId);
     if (!alert) {
       return res.status(404).json({ success: false, message: "Alert not found" });
@@ -149,8 +171,17 @@ router.post(
     }
 
     alert.status = "in-progress";
+    alert.dispatchedBy = req.user.userId;
+    alert.dispatchedAt = new Date();
     if (req.body.escalationLevel !== undefined) {
       alert.escalationLevel = req.body.escalationLevel;
+    }
+    if (req.body.assignedJeId) {
+      const je = await Engineer.findOne({ _id: req.body.assignedJeId, role: { $in: ["junior_engineer", "engineer"] }, isActive: true });
+      if (!je) {
+        return res.status(404).json({ success: false, message: "Assigned JE not found or inactive" });
+      }
+      alert.assignedJeId = je._id;
     }
     if (!alert.acknowledgedAt) {
       alert.acknowledgedBy = req.user.userId;
@@ -158,24 +189,9 @@ router.post(
     }
     await alert.save();
 
+    await alert.populate("assignedJeId", "fullName employeeId role");
     const io = req.app.get("io");
-    if (io) {
-      await alert.populate([
-        {
-          path: "sensor",
-          select: "sensorId name location status batteryLevel firmwareVersion lastSeenAt",
-        },
-        {
-          path: "reading",
-          select: "waterLevelCm flowRateLpm rainfallMm temperatureC qualityScore capturedAt",
-        },
-      ]);
-
-      io.to(`ward:${alert.wardNumber}`).emit("alert_updated", { alert });
-      io.to("commissioner").emit("alert_updated", { alert });
-      io.to(`ward:${alert.wardNumber}`).emit("alert:updated", { alert });
-      io.to("commissioner").emit("alert:updated", { alert });
-    }
+    await emitAlertUpdated(io, alert);
 
     res.status(200).json({ success: true, data: { alert } });
   })
@@ -197,6 +213,9 @@ router.post(
     }
 
     ensureWardAccessToAlert(req.user, alert);
+    if (isJuniorEngineer(req.user.role) && alert.assignedJeId && String(alert.assignedJeId) !== String(req.user.userId)) {
+      return res.status(403).json({ success: false, message: "This alert is assigned to another JE" });
+    }
 
     if (alert.status === "resolved") {
       return res.status(409).json({ success: false, message: "Alert already resolved" });
@@ -210,22 +229,19 @@ router.post(
     await alert.save();
 
     const io = req.app.get("io");
-    if (io) {
-      await alert.populate([
-        {
-          path: "sensor",
-          select: "sensorId name location status batteryLevel firmwareVersion lastSeenAt",
-        },
-        {
-          path: "reading",
-          select: "waterLevelCm flowRateLpm rainfallMm temperatureC qualityScore capturedAt",
-        },
-      ]);
+    await emitAlertUpdated(io, alert);
 
-      io.to(`ward:${alert.wardNumber}`).emit("alert_updated", { alert });
-      io.to("commissioner").emit("alert_updated", { alert });
-      io.to(`ward:${alert.wardNumber}`).emit("alert:updated", { alert });
-      io.to("commissioner").emit("alert:updated", { alert });
+    const citizens = await Citizen.find({ wardNumber: alert.wardNumber, isVerified: true, isActive: true }).select("phone");
+    await Promise.all(
+      citizens
+        .map((c) => c.phone)
+        .filter(Boolean)
+        .map((phone) => sendResolutionConfirmation({ phone, alert }))
+    );
+
+    if (io) {
+      io.to(`ward:${alert.wardNumber}`).emit("ward_stats", { wardNumber: alert.wardNumber });
+      io.to("commissioner").emit("ward_stats", { wardNumber: alert.wardNumber });
     }
 
     res.status(200).json({ success: true, data: { alert } });

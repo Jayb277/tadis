@@ -10,3 +10,16 @@ body,
   height: 100%;
 }
 
+body {
+  margin: 0;
+  background: #f4f7fb;
+  color: #0f172a;
+  font-family:
+    "Inter",
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+}
+

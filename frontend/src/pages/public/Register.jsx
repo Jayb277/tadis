@@ -69,53 +69,53 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-full bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-900/40">
+    <div className="min-h-full bg-slate-100 text-slate-900">
+      <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-3xl px-4 py-4">
-          <div className="text-sm text-slate-300">Citizen Registration</div>
+          <div className="text-sm text-slate-600">Citizen Registration</div>
           <div className="text-lg font-semibold">Register and verify OTP</div>
         </div>
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-6">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/30 p-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           {error ? (
-            <div className="mb-4 rounded-2xl border border-rose-900 bg-rose-950/40 p-3 text-sm text-rose-200">{error}</div>
+            <div className="mb-4 rounded-2xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-700">{error}</div>
           ) : null}
 
           {step === 'register' ? (
             <form className="grid grid-cols-1 gap-4 sm:grid-cols-2" onSubmit={onRegister}>
               <label className="block sm:col-span-2">
-                <div className="text-sm text-slate-200">Full name</div>
+                <div className="text-sm text-slate-700">Full name</div>
                 <input
-                  className="mt-1 w-full rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
                   value={form.fullName}
                   onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
                 />
               </label>
 
               <label className="block">
-                <div className="text-sm text-slate-200">Email</div>
+                <div className="text-sm text-slate-700">Email</div>
                 <input
-                  className="mt-1 w-full rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
                   value={form.email}
                   onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                 />
               </label>
 
               <label className="block">
-                <div className="text-sm text-slate-200">Phone (optional)</div>
+                <div className="text-sm text-slate-700">Phone (optional)</div>
                 <input
-                  className="mt-1 w-full rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
                   value={form.phone}
                   onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
                 />
               </label>
 
               <label className="block">
-                <div className="text-sm text-slate-200">Password</div>
+                <div className="text-sm text-slate-700">Password</div>
                 <input
-                  className="mt-1 w-full rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
                   type="password"
                   value={form.password}
                   onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
@@ -123,9 +123,9 @@ export default function Register() {
               </label>
 
               <label className="block">
-                <div className="text-sm text-slate-200">Ward</div>
+                <div className="text-sm text-slate-700">Ward</div>
                 <input
-                  className="mt-1 w-full rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
                   type="number"
                   min={1}
                   max={999}
@@ -135,9 +135,9 @@ export default function Register() {
               </label>
 
               <label className="block sm:col-span-2">
-                <div className="text-sm text-slate-200">Address</div>
+                <div className="text-sm text-slate-700">Address</div>
                 <textarea
-                  className="mt-1 w-full rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2 min-h-20"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 min-h-20"
                   value={form.address}
                   onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
                 />
@@ -157,13 +157,13 @@ export default function Register() {
 
           {step === 'verify' ? (
             <form className="space-y-4" onSubmit={onVerify}>
-              <div className="text-sm text-slate-300">
-                Enter the OTP sent to your phone/email. {otpDebug ? <span className="text-slate-200">Dev OTP: {otpDebug}</span> : null}
+              <div className="text-sm text-slate-600">
+                Enter the OTP sent to your phone/email. {otpDebug ? <span className="text-slate-900">Dev OTP: {otpDebug}</span> : null}
               </div>
               <label className="block">
-                <div className="text-sm text-slate-200">OTP</div>
+                <div className="text-sm text-slate-700">OTP</div>
                 <input
-                  className="mt-1 w-full rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
                 />
@@ -181,9 +181,9 @@ export default function Register() {
           ) : null}
 
           {step === 'done' ? (
-            <div className="text-slate-200">
+            <div className="text-slate-900">
               <div className="text-lg font-semibold">Verified</div>
-              <div className="mt-2 text-sm text-slate-300">Your account is verified. You can now login from the login page.</div>
+              <div className="mt-2 text-sm text-slate-600">Your account is verified. You can now login from the login page.</div>
             </div>
           ) : null}
         </div>

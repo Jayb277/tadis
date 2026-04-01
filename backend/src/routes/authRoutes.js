@@ -9,6 +9,15 @@ const validate = require("../middleware/validate");
 const asyncHandler = require("../utils/asyncHandler");
 
 const router = express.Router();
+const ROLE_ALIASES = {
+  engineer: "junior_engineer",
+  junior_engineer: "junior_engineer",
+  executive_engineer: "executive_engineer",
+  commissioner: "commissioner",
+  admin: "admin",
+};
+
+const normalizeRole = (role) => ROLE_ALIASES[String(role || "").trim().toLowerCase()] || null;
 
 const signJwtForUser = (user) => {
   const secret = process.env.JWT_SECRET;
@@ -35,13 +44,20 @@ router.post(
   [
     body("phone").isString().trim().notEmpty().withMessage("phone is required"),
     body("password").isString().isLength({ min: 8 }).withMessage("password must be at least 8 characters"),
+    body("requestedRole").optional().isString().trim().notEmpty().withMessage("requestedRole must be a string"),
     validate,
   ],
   asyncHandler(async (req, res) => {
     const { phone, password } = req.body;
+    const requestedRole = normalizeRole(req.body.requestedRole);
 
     const engineer = await Engineer.findOne({ phone: phone.trim() }).select("+password");
     if (engineer && engineer.isActive !== false) {
+      const actualRole = normalizeRole(engineer.role) || "junior_engineer";
+      if (requestedRole && requestedRole !== actualRole) {
+        return res.status(403).json({ success: false, message: `This account does not have ${requestedRole} access` });
+      }
+
       const ok = await engineer.comparePassword(password);
       if (!ok) {
         return res.status(401).json({ success: false, message: "Invalid credentials" });
@@ -50,14 +66,14 @@ router.post(
       engineer.lastLoginAt = new Date();
       await engineer.save();
 
-      const token = signJwtForUser(engineer);
+      const token = signJwtForUser({ ...engineer.toObject(), role: actualRole });
       return res.status(200).json({
         success: true,
         data: {
           token,
           user: {
             id: String(engineer._id),
-            role: engineer.role,
+            role: actualRole,
             fullName: engineer.fullName,
             email: engineer.email,
             phone: engineer.phone,

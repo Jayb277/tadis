@@ -3,11 +3,14 @@ const { body, param } = require("express-validator");
 
 const Sensor = require("../models/Sensor");
 const Reading = require("../models/Reading");
+const Alert = require("../models/Alert");
+const Citizen = require("../models/Citizen");
 const auth = require("../middleware/auth");
 const { commissionerOnly } = require("../middleware/roleCheck");
 const validate = require("../middleware/validate");
 const asyncHandler = require("../utils/asyncHandler");
 const { createAlert } = require("../services/alertService");
+const { sendAlertToCitizens } = require("../services/smsService");
 
 const router = express.Router();
 
@@ -61,6 +64,13 @@ router.post(
 
     const io = req.app.get("io");
     if (io) {
+      const sensorPayload = {
+        sensorId: sensor.sensorId,
+        wardNumber: sensor.location.wardNumber,
+        waterLevelCm: reading.waterLevelCm,
+        flowRateLpm: reading.flowRateLpm,
+        capturedAt: reading.capturedAt,
+      };
       io.to(`ward:${sensor.location.wardNumber}`).emit("sensor:reading", {
         sensorId: sensor.sensorId,
         wardNumber: sensor.location.wardNumber,
@@ -72,6 +82,8 @@ router.post(
           capturedAt: reading.capturedAt,
         },
       });
+      io.to(`ward:${sensor.location.wardNumber}`).emit("sensor_update", sensorPayload);
+      io.to("commissioner").emit("sensor_update", sensorPayload);
     }
 
     // Best-effort: create an alert from sensor reading (severity + duplicate prevention).
@@ -84,9 +96,39 @@ router.post(
         temperatureC: reading.temperatureC,
         qualityScore: reading.qualityScore,
       };
-      await createAlert(sensorId, readingData, { io });
+      const alertResult = await createAlert(sensorId, readingData, { io });
+      if (alertResult?.created && alertResult?.alert?.severity === "critical") {
+        const citizens = await Citizen.find({
+          wardNumber: sensor.location.wardNumber,
+          isVerified: true,
+          isActive: true,
+        }).select("phone");
+        await sendAlertToCitizens({
+          phones: citizens.map((c) => c.phone).filter(Boolean),
+          alert: alertResult.alert,
+        });
+      }
     } catch (err) {
       console.error("[ALERT_CREATE_ERROR]", err?.message || err);
+    }
+
+    if (io) {
+      const activeAlertCount = await Alert.countDocuments({
+        wardNumber: sensor.location.wardNumber,
+        status: { $in: ["open", "acknowledged", "in-progress"] },
+      });
+      io.to(`ward:${sensor.location.wardNumber}`).emit("ward_stats", {
+        wardNumber: sensor.location.wardNumber,
+        waterLevelCm: reading.waterLevelCm,
+        flowRateLpm: reading.flowRateLpm,
+        activeAlertCount,
+      });
+      io.to("commissioner").emit("ward_stats", {
+        wardNumber: sensor.location.wardNumber,
+        waterLevelCm: reading.waterLevelCm,
+        flowRateLpm: reading.flowRateLpm,
+        activeAlertCount,
+      });
     }
 
     return res.status(201).json({

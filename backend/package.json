@@ -8,6 +8,7 @@
     "dev": "nodemon server.js",
     "start": "node server.js",
     "seed:dev": "node scripts/seed-dev-engineer.js",
+    "seed:ee": "node scripts/seed-dev-executive.js",
     "seed:citizen": "node scripts/seed-dev-citizen.js",
     "seed:demo-sensor": "node scripts/seed-demo-tub-sensor.js"
   },
